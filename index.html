@@ -31,7 +31,7 @@
   @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
 
   .store-info-bar { background: var(--kfc-black); color: var(--kfc-white); padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; }
-  .store-info-bar .info-row { display: flex; align-items: center; gap: 8px; }
+  .store-info-bar .info-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .store-info-bar .info-icon { font-size: 1rem; }
   .store-info-bar .info-text { font-weight: 500; }
   .store-info-bar .info-text a { color: var(--kfc-yellow); text-decoration: none; font-weight: 700; }
@@ -112,7 +112,6 @@
   .chat-link-box { background: var(--kfc-grey); padding: 16px; border-radius: 8px; margin-top: 10px; font-size: 0.9rem; text-align: center; }
   .chat-link-box a { color: #25D366; font-weight: 900; display: block; margin-top: 8px; text-decoration: none; font-size: 1.05rem; }
 
-  /* Admin Panel Styles */
   .admin-section { background: var(--kfc-white); border-radius: 8px; padding: 14px; margin-bottom: 16px; border: 1px solid var(--kfc-light-grey); }
   .admin-section-title { font-family: 'Oswald', sans-serif; font-size: 1.1rem; color: var(--kfc-red); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 2px solid var(--kfc-red); display: flex; justify-content: space-between; align-items: center; }
   .admin-btn-add { background: var(--available-green); color: white; border: none; padding: 8px 14px; border-radius: 4px; font-weight: 700; cursor: pointer; font-family: 'Oswald', sans-serif; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
@@ -126,8 +125,6 @@
   .admin-action-btn { width: 30px; height: 30px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; }
   .admin-action-btn.edit { background: #3498db; color: white; }
   .admin-action-btn.delete { background: #e74c3c; color: white; }
-  .admin-action-btn.avail { background: var(--available-green); color: white; width: auto; padding: 0 10px; font-size: 0.75rem; font-weight: 700; }
-  .admin-action-btn.avail.off { background: var(--unavailable-grey); }
   
   .toggle-switch { position: relative; width: 50px; height: 26px; cursor: pointer; display: inline-block; }
   .toggle-switch input { opacity: 0; width: 0; height: 0; }
@@ -235,7 +232,6 @@
   <div class="modal-content">
     <h2>⚙️ Admin Panel</h2>
     
-    <!-- Store Status Section -->
     <div class="admin-section">
       <div class="admin-section-title">
         <span>🏪 Store Status</span>
@@ -246,13 +242,11 @@
       </div>
     </div>
 
-    <!-- Admin Tabs -->
     <div class="admin-tabs">
       <div class="admin-tab active" onclick="switchAdminTab('availability', this)">📋 Availability</div>
       <div class="admin-tab" onclick="switchAdminTab('manage', this)">✏️ Manage Menu</div>
     </div>
 
-    <!-- Availability Tab -->
     <div id="tab-availability" class="admin-tab-content active">
       <div class="info-note">
         💡 I-toggle ang switch para i-set kung available ang item. Green = Available, Grey = Sold Out.
@@ -260,7 +254,6 @@
       <div id="adminMenuList"></div>
     </div>
 
-    <!-- Manage Menu Tab -->
     <div id="tab-manage" class="admin-tab-content">
       <div class="admin-section" style="background: transparent; border: none; padding: 0;">
         <div class="admin-section-title">
@@ -487,11 +480,17 @@
 const CONFIG = {
   whatsappNumber: "639932429485",
   adminPassword: "hnkadmin2024",
-  supabaseUrl: "https://YOUR_PROJECT_ID.supabase.co",
-  supabaseAnonKey: "YOUR_PUBLISHABLE_KEY_HERE"
+  // ⚠️ IMPORTANT: HUWAG MAGLAGAY NG SLASH (/) SA DULO NG URL
+  supabaseUrl: "https://mztzxutntiwzakulamsc.supabase.co", 
+  supabaseAnonKey: "sb_publishable_jEuGAYo5zxhE4LYk5nmn4A_1JTdeI6X"
 };
 
-const supabaseClient = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
+let supabaseClient = null;
+try {
+  supabaseClient = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
+} catch (e) {
+  console.error("Supabase init failed:", e);
+}
 
 // ============ BASE MENU ============
 const BASE_MENU = {
@@ -536,51 +535,24 @@ const BASE_MENU = {
   ],
 };
 
-// Legacy property mapping for backward compatibility
-function normalizeMenu(menu) {
-  const normalized = {};
-  for (const [cat, items] of Object.entries(menu)) {
-    normalized[cat] = items.map(item => {
-      const n = { ...item };
-      // Map old properties to new 'type'
-      if (n.specialCustom) n.type = 'special';
-      else if (n.simpleCustom) n.type = 'simple';
-      else if (n.noCustom) n.type = 'no';
-      else if (n.flavorCustom) n.type = 'flavor';
-      else if (n.styleCustom) n.type = 'style';
-      else if (n.riceSizeCustom) n.type = 'riceSize';
-      else if (n.sizes) n.type = 'sizes';
-      else if (!n.type) n.type = 'no';
-      
-      // Map price
-      if (n.price !== undefined && n.basePrice === undefined) n.basePrice = n.price;
-      if (n.basePrice === undefined) n.basePrice = 0;
-      
-      return n;
-    });
-  }
-  return normalized;
-}
-
-let MENU = normalizeMenu(BASE_MENU);
+let MENU = JSON.parse(JSON.stringify(BASE_MENU));
 let cart = {}; 
 let pendingItem = null;
 let currentOptions = {};
 let modalQty = 1;
 let menuAvailability = {};
 let syncChannel = null;
-let adminChanges = []; // From Supabase
+let adminChanges = [];
 let editingItemId = null;
 
 // ============ STORE STATUS ============
 function calculateStoreStatus() {
   const now = new Date();
-  const day = now.getDay(); // 0=Sun, 1=Mon, ..., 6=Sat
+  const day = now.getDay(); 
   const hours = now.getHours();
   const minutes = now.getMinutes();
-  const currentTime = hours + minutes / 60; // decimal hours
+  const currentTime = hours + minutes / 60; 
   
-  // Monday(1) to Saturday(6), 11:00 to 23:30
   const isOpen = day >= 1 && day <= 6 && currentTime >= 11 && currentTime < 23.5;
   return isOpen ? 'open' : 'closed';
 }
@@ -601,31 +573,18 @@ function updateStoreStatusDisplay() {
   }
 }
 
-async function saveStoreStatusToSupabase() {
-  const status = calculateStoreStatus();
-  try {
-    await supabaseClient.from('store_info').upsert([
-      { key: 'store_status', value: status },
-      { key: 'last_updated', value: new Date().toISOString() }
-    ]);
-  } catch (e) {
-    console.error('Failed to save store status:', e);
-  }
-}
-
-// ============ SUPABASE SYNC ============
+// ============ SUPABASE SYNC (SAFE MODE) ============
 async function initSupabaseSync() {
+  if (!supabaseClient) {
+    console.error("Supabase client not initialized. Check URL/Key.");
+    loadFromLocalStorage();
+    return;
+  }
+
   try {
-    // Fetch availability
+    // 1. Fetch Availability
     const { data: availData, error: availError } = await supabaseClient.from('menu_availability').select('*');
-    if (availError) {
-      console.error("Availability fetch error:", availError);
-      document.getElementById('loadingOverlay').innerHTML = `
-        <div style="font-size: 2rem; margin-bottom: 10px;">⚠️</div>
-        <div style="font-size: 1rem; color: #333;">Error: ${availError.message}</div>
-      `;
-      return;
-    }
+    if (availError) throw availError;
 
     if (availData && availData.length > 0) {
       availData.forEach(row => { menuAvailability[row.id] = row.is_available; });
@@ -633,44 +592,70 @@ async function initSupabaseSync() {
       await initializeDefaultAvailability();
     }
 
-    // Fetch admin menu changes
+    // 2. Fetch Admin Changes
     const { data: changesData, error: changesError } = await supabaseClient.from('admin_menu_changes').select('*');
-    if (changesError) {
-      console.error("Changes fetch error:", changesError);
-    } else if (changesData) {
+    if (!changesError && changesData) {
       adminChanges = changesData;
       applyAdminChanges();
     }
 
-    // Update store status
-    updateStoreStatusDisplay();
-    await saveStoreStatusToSupabase();
+    // 3. Save Store Status (Ignore if fails)
+    try { await saveStoreStatusToSupabase(); } catch(e) {}
 
+    updateStoreStatusDisplay();
     hideLoading();
     renderMenu();
     setupRealtimeListeners();
     
   } catch (err) {
-    console.error("Init error:", err);
-    document.getElementById('loadingOverlay').innerHTML = `
-      <div style="font-size: 2rem; margin-bottom: 10px;">⚠️</div>
-      <div style="font-size: 1rem; color: #333;">Error: ${err.message}</div>
-    `;
+    console.warn("⚠️ Supabase connection failed. Using local data.", err.message);
+    loadFromLocalStorage();
+    
+    // Show offline banner
+    const banner = document.createElement('div');
+    banner.style.cssText = 'background:#ff4757;color:white;padding:10px;text-align:center;font-weight:700;font-family:Oswald;position:sticky;top:0;z-index:999;font-size:0.9rem;';
+    banner.innerHTML = '⚠️ OFFLINE MODE - Hindi makakonek sa Supabase. Gumagamit ng local data.';
+    document.body.prepend(banner);
+  }
+}
+
+function loadFromLocalStorage() {
+  const savedAvail = localStorage.getItem('hnk_menu_availability');
+  if (savedAvail) menuAvailability = JSON.parse(savedAvail);
+  else initializeDefaultAvailabilityLocal();
+
+  const savedChanges = localStorage.getItem('hnk_admin_changes');
+  if (savedChanges) {
+    adminChanges = JSON.parse(savedChanges);
+    applyAdminChanges();
+  }
+  
+  updateStoreStatusDisplay();
+  hideLoading();
+  renderMenu();
+}
+
+function initializeDefaultAvailabilityLocal() {
+  for (const [category, items] of Object.entries(MENU)) {
+    items.forEach(item => {
+      if (item.sizes) {
+        item.sizes.forEach(size => { menuAvailability[`${item.id}_${size.label}`] = true; });
+      } else {
+        menuAvailability[item.id] = true;
+        if (item.subOptions) {
+          item.subOptions.forEach(opt => { menuAvailability[`${item.id}_sub_${opt}`] = true; });
+        }
+      }
+    });
   }
 }
 
 function applyAdminChanges() {
-  // Start with a copy of base menu
-  MENU = normalizeMenu(BASE_MENU);
-  
+  MENU = JSON.parse(JSON.stringify(BASE_MENU));
   adminChanges.forEach(change => {
     if (change.action === 'delete') {
-      // Remove from base menu
-      for (const cat in MENU) {
-        MENU[cat] = MENU[cat].filter(item => item.id !== change.id);
-      }
+      for (const cat in MENU) MENU[cat] = MENU[cat].filter(item => item.id !== change.id);
     } else if (change.action === 'update') {
-      // Update existing item
       for (const cat in MENU) {
         const idx = MENU[cat].findIndex(item => item.id === change.id);
         if (idx !== -1) {
@@ -678,34 +663,21 @@ function applyAdminChanges() {
           MENU[cat][idx].basePrice = parseFloat(change.basePrice);
           if (change.type) MENU[cat][idx].type = change.type;
           if (change.meatName) MENU[cat][idx].meatName = change.meatName;
-          if (change.subOptions) {
-            try { MENU[cat][idx].subOptions = JSON.parse(change.subOptions); } catch(e) {}
-          }
+          if (change.subOptions) { try { MENU[cat][idx].subOptions = JSON.parse(change.subOptions); } catch(e) {} }
         }
       }
     } else if (change.action === 'add') {
-      // Add new item
-      const newItem = {
-        id: change.id,
-        name: change.name,
-        basePrice: parseFloat(change.basePrice),
-        type: change.type || 'no',
-        isCustom: true
-      };
+      const newItem = { id: change.id, name: change.name, basePrice: parseFloat(change.basePrice), type: change.type || 'no', isCustom: true };
       if (change.meatName) newItem.meatName = change.meatName;
-      if (change.subOptions) {
-        try { newItem.subOptions = JSON.parse(change.subOptions); } catch(e) {}
-      }
-      if (MENU[change.category]) {
-        MENU[change.category].push(newItem);
-      } else {
-        MENU[change.category] = [newItem];
-      }
+      if (change.subOptions) { try { newItem.subOptions = JSON.parse(change.subOptions); } catch(e) {} }
+      if (MENU[change.category]) MENU[change.category].push(newItem);
+      else MENU[change.category] = [newItem];
     }
   });
 }
 
 function setupRealtimeListeners() {
+  if (!supabaseClient) return;
   if (syncChannel) syncChannel.unsubscribe();
   
   syncChannel = supabaseClient.channel('all_changes')
@@ -715,49 +687,40 @@ function setupRealtimeListeners() {
       showSyncStatus();
       renderMenu();
       if (document.getElementById('adminPanelModal').classList.contains('active')) {
-        renderAdminMenuList();
-        renderAdminManageList();
+        renderAdminMenuList(); renderAdminManageList();
       }
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'admin_menu_changes' }, payload => {
       showSyncStatus();
       refreshAdminChanges();
     })
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'store_info' }, payload => {
-      updateStoreStatusDisplay();
-    })
-    .subscribe(status => {
-      console.log('Realtime status:', status);
-    });
+    .subscribe();
 }
 
 async function refreshAdminChanges() {
+  if (!supabaseClient) return;
   const { data } = await supabaseClient.from('admin_menu_changes').select('*');
   if (data) {
     adminChanges = data;
     applyAdminChanges();
     renderMenu();
     if (document.getElementById('adminPanelModal').classList.contains('active')) {
-      renderAdminMenuList();
-      renderAdminManageList();
+      renderAdminMenuList(); renderAdminManageList();
     }
   }
 }
 
 async function initializeDefaultAvailability() {
+  if (!supabaseClient) return initializeDefaultAvailabilityLocal();
   const defaults = [];
   for (const [category, items] of Object.entries(MENU)) {
     items.forEach(item => {
       if (item.sizes) {
-        item.sizes.forEach(size => {
-          defaults.push({ id: `${item.id}_${size.label}`, is_available: true });
-        });
+        item.sizes.forEach(size => { defaults.push({ id: `${item.id}_${size.label}`, is_available: true }); });
       } else {
         defaults.push({ id: item.id, is_available: true });
         if (item.subOptions) {
-          item.subOptions.forEach(opt => {
-            defaults.push({ id: `${item.id}_sub_${opt}`, is_available: true });
-          });
+          item.subOptions.forEach(opt => { defaults.push({ id: `${item.id}_sub_${opt}`, is_available: true }); });
         }
       }
     });
@@ -767,14 +730,31 @@ async function initializeDefaultAvailability() {
   }
 }
 
-function isAvailable(id) {
-  return menuAvailability[id] !== false;
-}
+function isAvailable(id) { return menuAvailability[id] !== false; }
 
 async function toggleAvailability(id) {
   const currentState = menuAvailability[id] !== false;
+  menuAvailability[id] = !currentState;
+  localStorage.setItem('hnk_menu_availability', JSON.stringify(menuAvailability));
   showSyncStatus();
-  await supabaseClient.from('menu_availability').upsert({ id: id, is_available: !currentState });
+  renderMenu();
+  if (document.getElementById('adminPanelModal').classList.contains('active')) renderAdminMenuList();
+  
+  if (supabaseClient) {
+    try { await supabaseClient.from('menu_availability').upsert({ id: id, is_available: !currentState }); } 
+    catch (e) { console.warn("Supabase toggle failed", e); }
+  }
+}
+
+async function saveStoreStatusToSupabase() {
+  if (!supabaseClient) return;
+  const status = calculateStoreStatus();
+  try {
+    await supabaseClient.from('store_info').upsert([
+      { key: 'store_status', value: status },
+      { key: 'last_updated', value: new Date().toISOString() }
+    ]);
+  } catch (e) { console.warn("Store status save failed", e); }
 }
 
 function showSyncStatus() {
@@ -783,9 +763,7 @@ function showSyncStatus() {
   setTimeout(() => status.classList.remove('show'), 1500);
 }
 
-function hideLoading() {
-  document.getElementById('loadingOverlay').style.display = 'none';
-}
+function hideLoading() { document.getElementById('loadingOverlay').style.display = 'none'; }
 
 // ============ ADMIN MENU MANAGEMENT ============
 function switchAdminTab(tabName, btn) {
@@ -806,9 +784,7 @@ function renderAdminManageList() {
     html += `<div style="font-family: 'Oswald', sans-serif; font-size: 0.95rem; color: var(--kfc-red); text-transform: uppercase; font-weight: 700; margin-bottom: 8px; letter-spacing: 0.5px;">${category}</div>`;
     
     items.forEach(item => {
-      const priceDisplay = item.sizes 
-        ? `₱${item.sizes.map(s => s.price).join('/')}` 
-        : `₱${item.basePrice}`;
+      const priceDisplay = item.sizes ? `₱${item.sizes.map(s => s.price).join('/')}` : `₱${item.basePrice}`;
       const typeLabel = item.isCustom ? '🆕' : '';
       
       html += `<div class="admin-menu-item">
@@ -824,7 +800,6 @@ function renderAdminManageList() {
     });
     html += `</div>`;
   }
-
   list.innerHTML = html;
 }
 
@@ -849,15 +824,9 @@ function openAddItemModal() {
 }
 
 function openUpdateItemModal(itemId, category) {
-  // Find item in MENU
   let item = null;
-  if (MENU[category]) {
-    item = MENU[category].find(i => i.id === itemId);
-  }
-  if (!item) {
-    alert('Item not found!');
-    return;
-  }
+  if (MENU[category]) item = MENU[category].find(i => i.id === itemId);
+  if (!item) { alert('Item not found!'); return; }
   
   editingItemId = itemId;
   document.getElementById('addItemModalTitle').textContent = '✏️ Update Item';
@@ -884,59 +853,46 @@ async function saveItem() {
   if (!price || price <= 0) { alert('Pakilagay ang valid price!'); return; }
   
   let subOptions = null;
-  if (subOptionsRaw) {
-    subOptions = subOptionsRaw.split(',').map(s => s.trim()).filter(s => s);
-  }
+  if (subOptionsRaw) subOptions = subOptionsRaw.split(',').map(s => s.trim()).filter(s => s);
   
   const btn = document.getElementById('addItemSaveBtn');
-  btn.disabled = true;
-  btn.textContent = 'Saving...';
+  btn.disabled = true; btn.textContent = 'Saving...';
   
   try {
+    const changeData = {
+      action: editingItemId ? 'update' : 'add',
+      category: category, name: name, basePrice: price, type: type,
+      meatName: meatName || null, subOptions: subOptions ? JSON.stringify(subOptions) : null
+    };
+
     if (editingItemId) {
-      // UPDATE existing item
-      await supabaseClient.from('admin_menu_changes').upsert({
-        id: editingItemId,
-        action: 'update',
-        category: category,
-        name: name,
-        basePrice: price,
-        type: type,
-        meatName: meatName || null,
-        subOptions: subOptions ? JSON.stringify(subOptions) : null
-      });
-      alert('✅ Item updated successfully!');
+      changeData.id = editingItemId;
+      if (supabaseClient) await supabaseClient.from('admin_menu_changes').upsert(changeData);
     } else {
-      // ADD new item
-      const newId = 'custom_' + Date.now();
-      await supabaseClient.from('admin_menu_changes').insert({
-        id: newId,
-        action: 'add',
-        category: category,
-        name: name,
-        basePrice: price,
-        type: type,
-        meatName: meatName || null,
-        subOptions: subOptions ? JSON.stringify(subOptions) : null
-      });
-      alert('✅ Item added successfully!');
+      changeData.id = 'custom_' + Date.now();
+      if (supabaseClient) await supabaseClient.from('admin_menu_changes').insert(changeData);
     }
     
+    // Save locally as fallback
+    adminChanges = adminChanges.filter(c => c.id !== changeData.id);
+    adminChanges.push(changeData);
+    localStorage.setItem('hnk_admin_changes', JSON.stringify(adminChanges));
+    
     closeModal('addItemModal');
-    await refreshAdminChanges();
+    applyAdminChanges();
+    renderMenu();
+    renderAdminManageList();
+    alert('✅ Item saved successfully!');
   } catch (err) {
     alert('Error: ' + err.message);
   } finally {
-    btn.disabled = false;
-    btn.textContent = editingItemId ? 'Update Item' : 'Add Item';
+    btn.disabled = false; btn.textContent = editingItemId ? 'Update Item' : 'Add Item';
   }
 }
 
 function confirmDeleteItem(itemId, category) {
   let item = null;
-  if (MENU[category]) {
-    item = MENU[category].find(i => i.id === itemId);
-  }
+  if (MENU[category]) item = MENU[category].find(i => i.id === itemId);
   if (!item) return;
   
   document.getElementById('deleteItemInfo').innerHTML = `
@@ -946,39 +902,33 @@ function confirmDeleteItem(itemId, category) {
   
   document.getElementById('confirmDeleteBtn').onclick = async () => {
     const btn = document.getElementById('confirmDeleteBtn');
-    btn.disabled = true;
-    btn.textContent = 'Deleting...';
+    btn.disabled = true; btn.textContent = 'Deleting...';
     
     try {
-      // Check if it's a custom item or base item
       const existingChange = adminChanges.find(c => c.id === itemId);
       
       if (existingChange && existingChange.action === 'add') {
-        // Custom item - just delete the change record
-        await supabaseClient.from('admin_menu_changes').delete().eq('id', itemId);
+        adminChanges = adminChanges.filter(c => c.id !== itemId);
+        if (supabaseClient) await supabaseClient.from('admin_menu_changes').delete().eq('id', itemId);
       } else {
-        // Base item - add delete record
-        await supabaseClient.from('admin_menu_changes').upsert({
-          id: itemId,
-          action: 'delete',
-          category: category,
-          name: item.name,
-          basePrice: item.basePrice,
-          type: item.type
-        });
+        const deleteData = { id: itemId, action: 'delete', category: category, name: item.name, basePrice: item.basePrice, type: item.type };
+        adminChanges = adminChanges.filter(c => c.id !== itemId);
+        adminChanges.push(deleteData);
+        if (supabaseClient) await supabaseClient.from('admin_menu_changes').upsert(deleteData);
       }
       
+      localStorage.setItem('hnk_admin_changes', JSON.stringify(adminChanges));
       closeModal('deleteConfirmModal');
-      await refreshAdminChanges();
+      applyAdminChanges();
+      renderMenu();
+      renderAdminManageList();
       alert('✅ Item deleted!');
     } catch (err) {
       alert('Error: ' + err.message);
     } finally {
-      btn.disabled = false;
-      btn.textContent = 'Yes, Delete';
+      btn.disabled = false; btn.textContent = 'Yes, Delete';
     }
   };
-  
   document.getElementById('deleteConfirmModal').classList.add('active');
 }
 
@@ -986,9 +936,7 @@ function confirmDeleteItem(itemId, category) {
 function renderCategoryNav() {
   const nav = document.getElementById('categoryNav');
   let html = `<button class="cat-pill active" onclick="scrollToCategory('all', this)">All</button>`;
-  for (const category of Object.keys(MENU)) {
-    html += `<button class="cat-pill" onclick="scrollToCategory('${category}', this)">${category}</button>`;
-  }
+  for (const category of Object.keys(MENU)) html += `<button class="cat-pill" onclick="scrollToCategory('${category}', this)">${category}</button>`;
   nav.innerHTML = html;
 }
 
@@ -1008,16 +956,12 @@ function scrollToCategory(category, btn) {
 function renderMenu() {
   const list = document.getElementById('menuList');
   let html = '';
-
   for (const [category, items] of Object.entries(MENU)) {
-    html += `<div class="cat-header">${category}</div>`;
-    html += `<div class="menu-grid">`;
-
+    html += `<div class="cat-header">${category}</div><div class="menu-grid">`;
     items.forEach(item => {
       if (item.sizes) {
         const availableSizes = item.sizes.filter(size => isAvailable(`${item.id}_${size.label}`));
         if (availableSizes.length === 0) return;
-        
         html += `<div class="menu-card" style="grid-column: span 2; text-align: left; min-height: auto;">
           <h3>${item.name}</h3><div class="desc">${item.desc}</div>
           <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">`;
@@ -1027,41 +971,22 @@ function renderMenu() {
           const qty = cart[key]?.qty || 0;
           html += `<div style="display: flex; justify-content: space-between; align-items: center; background: var(--kfc-grey); padding: 8px 12px; border-radius: 4px;">
             <span style="font-size: 0.9rem; font-weight: 700;">${size.label} <span style="color:var(--kfc-red);">₱${size.price}</span></span>
-            ${qty === 0
-              ? `<button class="add-btn" style="width: auto; padding: 6px 16px; font-size: 0.75rem;" onclick="addToCart('${key}', '${item.name} (${size.label})', ${size.price})">Add to Cart</button>`
-              : `<div class="qty-controls-card">
-                  <button class="qty-btn-small" onclick="changeQty('${key}', -1)">−</button>
-                  <span class="qty-display">${qty}</span>
-                  <button class="qty-btn-small plus" onclick="changeQty('${key}', 1)">+</button>
-                 </div>`
-            }
+            ${qty === 0 ? `<button class="add-btn" style="width: auto; padding: 6px 16px; font-size: 0.75rem;" onclick="addToCart('${key}', '${item.name} (${size.label})', ${size.price})">Add to Cart</button>` : `<div class="qty-controls-card"><button class="qty-btn-small" onclick="changeQty('${key}', -1)">−</button><span class="qty-display">${qty}</span><button class="qty-btn-small plus" onclick="changeQty('${key}', 1)">+</button></div>`}
           </div>`;
         });
         html += `</div></div>`;
       } else {
         if (!isAvailable(item.id)) return;
-        
         let btnHtml = '';
         const type = item.type || 'no';
-
+        const safeName = item.name.replace(/'/g, "\\'");
         if (['special', 'simple', 'no', 'flavor', 'style', 'riceSize'].includes(type)) {
-          btnHtml = `<button class="add-btn" onclick="openCustomizeModal('${item.id}', '${item.name.replace(/'/g, "\\'")}', ${item.basePrice}, '${type}')">Add to Cart</button>`;
+          btnHtml = `<button class="add-btn" onclick="openCustomizeModal('${item.id}', '${safeName}', ${item.basePrice}, '${type}')">Add to Cart</button>`;
         } else {
           const qty = cart[item.id]?.qty || 0;
-          btnHtml = qty === 0 
-            ? `<button class="add-btn" onclick="addToCart('${item.id}', '${item.name.replace(/'/g, "\\'")}', ${item.basePrice})">Add to Cart</button>`
-            : `<div class="qty-controls-card">
-                <button class="qty-btn-small" onclick="changeQty('${item.id}', -1)">−</button>
-                <span class="qty-display">${qty}</span>
-                <button class="qty-btn-small plus" onclick="changeQty('${item.id}', 1)">+</button>
-               </div>`;
+          btnHtml = qty === 0 ? `<button class="add-btn" onclick="addToCart('${item.id}', '${safeName}', ${item.basePrice})">Add to Cart</button>` : `<div class="qty-controls-card"><button class="qty-btn-small" onclick="changeQty('${item.id}', -1)">−</button><span class="qty-display">${qty}</span><button class="qty-btn-small plus" onclick="changeQty('${item.id}', 1)">+</button></div>`;
         }
-        
-        html += `<div class="menu-card">
-          <h3>${item.name}</h3>
-          <div class="price">₱${item.basePrice}</div>
-          ${btnHtml}
-        </div>`;
+        html += `<div class="menu-card"><h3>${item.name}</h3><div class="price">₱${item.basePrice}</div>${btnHtml}</div>`;
       }
     });
     html += `</div>`;
@@ -1074,10 +999,7 @@ function openCustomizeModal(id, name, basePrice, type) {
   pendingItem = { id, name, basePrice, type };
   modalQty = 1;
   document.getElementById('modalQtyDisplay').textContent = modalQty;
-
-  ['specialCustomUI', 'simpleCustomUI', 'noCustomUI', 'flavorCustomUI', 'styleCustomUI', 'riceSizeCustomUI'].forEach(uid => {
-    document.getElementById(uid).style.display = 'none';
-  });
+  ['specialCustomUI', 'simpleCustomUI', 'noCustomUI', 'flavorCustomUI', 'styleCustomUI', 'riceSizeCustomUI'].forEach(uid => { document.getElementById(uid).style.display = 'none'; });
 
   if (type === 'special') {
     const item = Object.values(MENU).flat().find(i => i.id === id);
@@ -1091,26 +1013,22 @@ function openCustomizeModal(id, name, basePrice, type) {
     document.querySelectorAll('#riceOptions .option-btn')[0].classList.add('active');
     document.querySelectorAll('#riceOptions .option-btn')[1].classList.remove('active');
     updateLivePrice();
-  } 
-  else if (type === 'simple') {
+  } else if (type === 'simple') {
     document.getElementById('simpleCustomUI').style.display = 'block';
     currentOptions = { egg: 'May Egg', rice: 'May Rice' };
     document.querySelectorAll('#simpleEggOptions .option-btn').forEach(btn => btn.classList.toggle('active', btn.textContent === 'May Egg'));
     document.querySelectorAll('#simpleRiceOptions .option-btn').forEach(btn => btn.classList.toggle('active', btn.textContent === 'May Rice'));
     updateLivePrice();
-  } 
-  else if (type === 'no') {
+  } else if (type === 'no') {
     document.getElementById('noCustomUI').style.display = 'block';
     pendingItem.finalPrice = basePrice;
     document.getElementById('livePrice').textContent = basePrice;
-  } 
-  else if (type === 'flavor') {
+  } else if (type === 'flavor') {
     document.getElementById('flavorCustomUI').style.display = 'block';
     const item = Object.values(MENU).flat().find(i => i.id === id);
     const availableOpts = (item.subOptions || []).filter(opt => isAvailable(`${id}_sub_${opt}`));
     const defaultOpt = availableOpts.length > 0 ? availableOpts[0] : (item.subOptions?.[0] || 'Pork');
     currentOptions = { flavor: defaultOpt };
-    
     let flavorHtml = '';
     (item.subOptions || ['Pork', 'Japanese Crabstick']).forEach(opt => {
       const available = isAvailable(`${id}_sub_${opt}`);
@@ -1121,14 +1039,12 @@ function openCustomizeModal(id, name, basePrice, type) {
     document.getElementById('flavorOptions').innerHTML = flavorHtml;
     pendingItem.finalPrice = basePrice;
     document.getElementById('livePrice').textContent = basePrice;
-  } 
-  else if (type === 'style') {
+  } else if (type === 'style') {
     document.getElementById('styleCustomUI').style.display = 'block';
     const item = Object.values(MENU).flat().find(i => i.id === id);
     const availableOpts = (item.subOptions || []).filter(opt => isAvailable(`${id}_sub_${opt}`));
     const defaultOpt = availableOpts.length > 0 ? availableOpts[0] : (item.subOptions?.[0] || 'Fried');
     currentOptions = { style: defaultOpt };
-    
     let styleHtml = '';
     (item.subOptions || ['Fried', 'Boiled']).forEach(opt => {
       const available = isAvailable(`${id}_sub_${opt}`);
@@ -1139,26 +1055,22 @@ function openCustomizeModal(id, name, basePrice, type) {
     document.getElementById('styleOptions').innerHTML = styleHtml;
     pendingItem.finalPrice = basePrice;
     document.getElementById('livePrice').textContent = basePrice;
-  }
-  else if (type === 'riceSize') {
+  } else if (type === 'riceSize') {
     document.getElementById('riceSizeCustomUI').style.display = 'block';
     currentOptions = { riceSize: 'Regular' };
     document.querySelectorAll('#riceSizeOptions .option-btn').forEach(btn => btn.classList.toggle('active', btn.textContent === 'Regular'));
     pendingItem.finalPrice = basePrice;
     document.getElementById('livePrice').textContent = basePrice;
   }
-
   document.getElementById('customizeTitle').textContent = `Customize: ${name}`;
   document.getElementById('customizeModal').classList.add('active');
 }
 
 function selectSpecialOption(category, value, displayValue, btn) {
-  currentOptions[category] = value;
-  currentOptions[category + '_display'] = displayValue;
+  currentOptions[category] = value; currentOptions[category + '_display'] = displayValue;
   const parent = btn.parentElement;
   parent.querySelectorAll('.option-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-
   if (category === 'set' && value === 'kompleto') {
     currentOptions.egg = 'May Egg'; currentOptions.egg_display = 'May Egg';
     currentOptions.rice = 'May Rice'; currentOptions.rice_display = 'May Rice';
@@ -1197,7 +1109,6 @@ function updateLivePrice() {
   if (!pendingItem) return;
   let price = pendingItem.basePrice;
   const base = pendingItem.basePrice;
-
   if (pendingItem.type === 'special') {
     if (currentOptions.set === 'kompleto') price = base; 
     else {
@@ -1212,20 +1123,15 @@ function updateLivePrice() {
     if (currentOptions.rice === 'Walang Rice') deduction += 15;
     price = base - deduction;
   } else if (pendingItem.type === 'riceSize') {
-    if (currentOptions.riceSize === 'Half') {
-      price = pendingItem.id === 'plainrice' ? 7 : 10;
-    } else {
-      price = base;
-    }
+    if (currentOptions.riceSize === 'Half') price = pendingItem.id === 'plainrice' ? 7 : 10;
+    else price = base;
   }
-
   document.getElementById('livePrice').textContent = price;
   pendingItem.finalPrice = price;
 }
 
 function confirmAddToCart() {
   if (!pendingItem) return;
-  
   let finalName = pendingItem.name;
   let finalPrice = pendingItem.finalPrice;
   let optionKey = '';
@@ -1234,39 +1140,24 @@ function confirmAddToCart() {
     if (currentOptions.set === 'kompleto') finalName += " (Kompleto)";
     else finalName += ` (${currentOptions.set_display}, ${currentOptions.egg_display}, ${currentOptions.rice_display})`;
     optionKey = `${currentOptions.set}_${currentOptions.egg}_${currentOptions.rice}`;
-  } 
-  else if (pendingItem.type === 'simple') {
+  } else if (pendingItem.type === 'simple') {
     let opts = [];
     if (currentOptions.egg === 'Walang Egg') opts.push('Walang Egg');
     if (currentOptions.rice === 'Walang Rice') opts.push('Walang Rice');
-    
-    if (pendingItem.id === 'hotsilog' && currentOptions.egg === 'Walang Egg' && currentOptions.rice === 'Walang Rice') {
-      finalName += " (Hotdog Lang)";
-    } else if (opts.length > 0) {
-      finalName += ` (${opts.join(', ')})`;
-    }
+    if (pendingItem.id === 'hotsilog' && currentOptions.egg === 'Walang Egg' && currentOptions.rice === 'Walang Rice') finalName += " (Hotdog Lang)";
+    else if (opts.length > 0) finalName += ` (${opts.join(', ')})`;
     optionKey = `${currentOptions.egg}_${currentOptions.rice}`;
-  } 
-  else if (pendingItem.type === 'flavor') {
-    finalName += ` (${currentOptions.flavor})`;
-    optionKey = currentOptions.flavor;
-  } 
-  else if (pendingItem.type === 'style') {
-    finalName += ` (${currentOptions.style})`;
-    optionKey = currentOptions.style;
-  }
-  else if (pendingItem.type === 'riceSize') {
-    finalName += ` (${currentOptions.riceSize})`;
-    optionKey = currentOptions.riceSize;
+  } else if (pendingItem.type === 'flavor') {
+    finalName += ` (${currentOptions.flavor})`; optionKey = currentOptions.flavor;
+  } else if (pendingItem.type === 'style') {
+    finalName += ` (${currentOptions.style})`; optionKey = currentOptions.style;
+  } else if (pendingItem.type === 'riceSize') {
+    finalName += ` (${currentOptions.riceSize})`; optionKey = currentOptions.riceSize;
   }
   
   const safeKey = `${pendingItem.id}_${optionKey}`;
-  
-  if (!cart[safeKey]) {
-    cart[safeKey] = { name: finalName, price: finalPrice, qty: 0, baseId: pendingItem.id };
-  }
+  if (!cart[safeKey]) cart[safeKey] = { name: finalName, price: finalPrice, qty: 0, baseId: pendingItem.id };
   cart[safeKey].qty += modalQty;
-  
   closeModal('customizeModal');
   renderMenu();
 }
@@ -1291,14 +1182,9 @@ function changeQty(key, delta) {
 
 function editCheckoutQty(key, delta) {
   if (!cart[key]) return;
-  if (delta === -999) {
-    delete cart[key];
-  } else {
-    cart[key].qty += delta;
-    if (cart[key].qty <= 0) delete cart[key];
-  }
-  openCheckout();
-  renderMenu();
+  if (delta === -999) delete cart[key];
+  else { cart[key].qty += delta; if (cart[key].qty <= 0) delete cart[key]; }
+  openCheckout(); renderMenu();
 }
 
 function updateCartSummary() {
@@ -1307,23 +1193,19 @@ function updateCartSummary() {
   if (total > 0) {
     summary.style.display = 'flex';
     document.getElementById('cartTotal').textContent = '₱' + total.toLocaleString('en-PH', {minimumFractionDigits: 2});
-  } else {
-    summary.style.display = 'none';
-  }
+  } else summary.style.display = 'none';
 }
 
 function openCheckout() {
   const itemsDiv = document.getElementById('checkoutItems');
   let total = 0;
-  
   const cartEntries = Object.entries(cart);
   if (cartEntries.length === 0) {
     itemsDiv.innerHTML = '<div style="text-align:center; color:#999; padding:20px;">Wala pang order.</div>';
     document.getElementById('checkoutTotal').textContent = 'Total: ₱0.00';
   } else {
     itemsDiv.innerHTML = cartEntries.map(([key, item]) => {
-      const subtotal = item.price * item.qty;
-      total += subtotal;
+      const subtotal = item.price * item.qty; total += subtotal;
       return `<div class="order-list-item">
         <div class="order-item-details">
           <div class="order-item-name">${item.name}</div>
@@ -1339,31 +1221,26 @@ function openCheckout() {
     }).join('');
     document.getElementById('checkoutTotal').textContent = 'Total: ₱' + total.toLocaleString('en-PH', {minimumFractionDigits: 2});
   }
-  
   document.getElementById('checkoutModal').classList.add('active');
 }
 
 async function handleWhatsAppSubmit() {
   const btn = document.getElementById('whatsappSubmitBtn');
   const name = document.getElementById('customerName').value.trim();
-  
   if (!name) { alert('Pakilagay ang iyong pangalan!'); return; }
   if (Object.keys(cart).length === 0) { alert('Wala nang laman ang order mo!'); return; }
 
-  btn.disabled = true;
-  btn.innerHTML = '<span class="check-spinner"></span> Nagche-check...';
+  btn.disabled = true; btn.innerHTML = '<span class="check-spinner"></span> Nagche-check...';
 
   try {
-    const { data: freshData, error } = await supabaseClient.from('menu_availability').select('id, is_available');
-    
-    if (error) {
-      alert('Hindi makonek sa database. Subukan ulit.');
-      btn.disabled = false;
-      btn.innerHTML = '💬 Order via WhatsApp';
-      return;
+    let freshData = [];
+    if (supabaseClient) {
+      const { data, error } = await supabaseClient.from('menu_availability').select('id, is_available');
+      if (error) throw error;
+      freshData = data || [];
     }
 
-    const freshAvailability = {};
+    const freshAvailability = { ...menuAvailability };
     freshData.forEach(row => { freshAvailability[row.id] = row.is_available; });
 
     const unavailableItems = [];
@@ -1373,7 +1250,6 @@ async function handleWhatsAppSubmit() {
       const baseId = item.baseId;
       const isBaseAvailable = freshAvailability[baseId] !== false;
       const isKeyAvailable = freshAvailability[key] !== false;
-      
       let subOptionAvailable = true;
       if (key.includes('_sub_')) {
         const parts = key.split('_');
@@ -1381,7 +1257,6 @@ async function handleWhatsAppSubmit() {
         const subCheckKey = `${baseId}_sub_${subKey}`;
         subOptionAvailable = freshAvailability[subCheckKey] !== false;
       }
-
       if (!isBaseAvailable || !isKeyAvailable || !subOptionAvailable) {
         unavailableItems.push(`${item.name} × ${item.qty}`);
         keysToRemove.push(key);
@@ -1390,34 +1265,28 @@ async function handleWhatsAppSubmit() {
 
     keysToRemove.forEach(key => delete cart[key]);
     Object.assign(menuAvailability, freshAvailability);
+    localStorage.setItem('hnk_menu_availability', JSON.stringify(menuAvailability));
 
-    btn.disabled = false;
-    btn.innerHTML = '💬 Order via WhatsApp';
+    btn.disabled = false; btn.innerHTML = '💬 Order via WhatsApp';
 
     if (unavailableItems.length > 0) {
       const listHtml = unavailableItems.map(item => `<div class="unavailable-item">❌ ${item}</div>`).join('');
       document.getElementById('unavailableList').innerHTML = listHtml;
       document.getElementById('availabilityCheckModal').classList.add('active');
-      
       document.getElementById('proceedWhatsAppBtn').onclick = () => {
         closeModal('availabilityCheckModal');
         if (Object.keys(cart).length === 0) {
           alert('Wala nang laman ang order mo. Pumili ulit ng order.');
-          closeModal('checkoutModal');
-          renderMenu();
-        } else {
-          submitOrder('whatsapp');
-        }
+          closeModal('checkoutModal'); renderMenu();
+        } else submitOrder('whatsapp');
       };
       renderMenu();
-    } else {
-      submitOrder('whatsapp');
-    }
+    } else submitOrder('whatsapp');
 
   } catch (err) {
-    alert('May error. Subukan ulit.');
-    btn.disabled = false;
-    btn.innerHTML = '💬 Order via WhatsApp';
+    console.error("WhatsApp submit error:", err);
+    alert('May error sa connection. Subukan ulit.');
+    btn.disabled = false; btn.innerHTML = '💬 Order via WhatsApp';
   }
 }
 
@@ -1426,33 +1295,21 @@ function submitOrder(platform) {
   if (!name) { alert('Pakilagay ang iyong pangalan!'); return; }
   if (Object.keys(cart).length === 0) { alert('Wala nang laman ang order mo!'); return; }
 
-  const items = Object.values(cart).map(item => ({
-    name: item.name, price: item.price, qty: item.qty, subtotal: item.price * item.qty
-  }));
+  const items = Object.values(cart).map(item => ({ name: item.name, price: item.price, qty: item.qty, subtotal: item.price * item.qty }));
   const total = items.reduce((s, i) => s + i.subtotal, 0);
 
   const message = buildChatMessage(name, items, total);
   const link = getChatLink(platform, message);
 
-  document.getElementById('chatLinkBox').innerHTML =
-    `<strong>WhatsApp</strong><br>
-     <a href="${link}" target="_blank">👉 I-click dito para mag-chat at magbayad</a>
-     <small style="color:#666; display:block; margin-top:6px;">Total: ₱${total.toFixed(2)}</small>`;
-
+  document.getElementById('chatLinkBox').innerHTML = `<strong>WhatsApp</strong><br><a href="${link}" target="_blank">👉 I-click dito para mag-chat at magbayad</a><small style="color:#666; display:block; margin-top:6px;">Total: ₱${total.toFixed(2)}</small>`;
   closeModal('checkoutModal');
   document.getElementById('successModal').classList.add('active');
-
-  cart = {};
-  document.getElementById('customerName').value = '';
-  renderMenu();
+  cart = {}; document.getElementById('customerName').value = ''; renderMenu();
 }
 
 function buildChatMessage(name, items, total) {
-  let msg = `🍽️ BAGONG ORDER - HNK TAPSIHOUSE\n━━━━━━━━━━━━━━━━━━\n`;
-  msg += `Pangalan: ${name}\n━━━━━━━━━━━━━━━━━━\n\nMga Item:\n`;
-  items.forEach(i => {
-    msg += `• ${i.name} × ${i.qty} = ₱${i.subtotal.toFixed(2)}\n`;
-  });
+  let msg = `🍽️ BAGONG ORDER - HNK TAPSIHOUSE\n━━━━━━━━━━━━━━━━━━\nPangalan: ${name}\n━━━━━━━━━━━━━━━━━━\n\nMga Item:\n`;
+  items.forEach(i => { msg += `• ${i.name} × ${i.qty} = ₱${i.subtotal.toFixed(2)}\n`; });
   msg += `\n💰 TOTAL: ₱${total.toFixed(2)}\n\n⚠️ Lulutuin ang order once natanggap ang payment. Magpapadala ako ng proof of payment. Paki-confirm po at sabihin kung kailan ready for pickup. Salamat! 😊`;
   return msg;
 }
@@ -1464,51 +1321,29 @@ function getChatLink(platform, message) {
 }
 
 // ============ ADMIN FUNCTIONS ============
-function openLoginModal() {
-  document.getElementById('adminPassword').value = '';
-  document.getElementById('loginModal').classList.add('active');
-}
-
+function openLoginModal() { document.getElementById('adminPassword').value = ''; document.getElementById('loginModal').classList.add('active'); }
 function checkPassword() {
   const password = document.getElementById('adminPassword').value;
-  if (password === CONFIG.adminPassword) {
-    closeModal('loginModal');
-    openAdminPanel();
-  } else {
-    alert('Mali ang password! Subukan ulit.');
-  }
+  if (password === CONFIG.adminPassword) { closeModal('loginModal'); openAdminPanel(); }
+  else alert('Mali ang password! Subukan ulit.');
 }
-
-function openAdminPanel() {
-  updateStoreStatusDisplay();
-  renderAdminMenuList();
-  renderAdminManageList();
-  document.getElementById('adminPanelModal').classList.add('active');
-}
+function openAdminPanel() { updateStoreStatusDisplay(); renderAdminMenuList(); renderAdminManageList(); document.getElementById('adminPanelModal').classList.add('active'); }
 
 function renderAdminMenuList() {
   const list = document.getElementById('adminMenuList');
   if (!list) return;
   let html = '';
-
   for (const [category, items] of Object.entries(MENU)) {
-    html += `<div class="admin-category-title">${category}</div>`;
-    
+    html += `<div class="admin-section-title">${category}</div>`;
     items.forEach(item => {
       if (item.sizes) {
         item.sizes.forEach(size => {
           const key = `${item.id}_${size.label}`;
           const available = isAvailable(key);
           html += `<div class="admin-menu-item">
-            <div class="admin-menu-info">
-              <div class="admin-menu-name">${item.name} - ${size.label}</div>
-              <div class="admin-menu-meta">₱${size.price}</div>
-            </div>
+            <div class="admin-menu-info"><div class="admin-menu-name">${item.name} - ${size.label}</div><div class="admin-menu-meta">₱${size.price}</div></div>
             <div style="display: flex; align-items: center;">
-              <label class="toggle-switch">
-                <input type="checkbox" ${available ? 'checked' : ''} onchange="toggleAvailability('${key}')">
-                <span class="toggle-slider"></span>
-              </label>
+              <label class="toggle-switch"><input type="checkbox" ${available ? 'checked' : ''} onchange="toggleAvailability('${key}')"><span class="toggle-slider"></span></label>
               <span class="toggle-label ${available ? 'available' : 'unavailable'}">${available ? 'ON' : 'OFF'}</span>
             </div>
           </div>`;
@@ -1517,15 +1352,9 @@ function renderAdminMenuList() {
         const available = isAvailable(item.id);
         html += `<div class="admin-menu-item" style="flex-direction: column; align-items: stretch;">
           <div style="display: flex; justify-content: space-between; align-items: center;">
-            <div class="admin-menu-info">
-              <div class="admin-menu-name">${item.name}</div>
-              <div class="admin-menu-meta">₱${item.basePrice}</div>
-            </div>
+            <div class="admin-menu-info"><div class="admin-menu-name">${item.name}</div><div class="admin-menu-meta">₱${item.basePrice}</div></div>
             <div style="display: flex; align-items: center;">
-              <label class="toggle-switch">
-                <input type="checkbox" ${available ? 'checked' : ''} onchange="toggleAvailability('${item.id}')">
-                <span class="toggle-slider"></span>
-              </label>
+              <label class="toggle-switch"><input type="checkbox" ${available ? 'checked' : ''} onchange="toggleAvailability('${item.id}')"><span class="toggle-slider"></span></label>
               <span class="toggle-label ${available ? 'available' : 'unavailable'}">${available ? 'ON' : 'OFF'}</span>
             </div>
           </div>
@@ -1534,7 +1363,6 @@ function renderAdminMenuList() {
       }
     });
   }
-
   list.innerHTML = html;
 }
 
@@ -1547,10 +1375,7 @@ function renderSubOptions(item) {
     html += `<div class="sub-option-row">
       <span class="sub-option-name">${opt}</span>
       <div style="display: flex; align-items: center;">
-        <label class="toggle-switch" style="width: 44px; height: 22px;">
-          <input type="checkbox" ${available ? 'checked' : ''} onchange="toggleAvailability('${subKey}')">
-          <span class="toggle-slider" style="border-radius: 22px;"></span>
-        </label>
+        <label class="toggle-switch" style="width: 44px; height: 22px;"><input type="checkbox" ${available ? 'checked' : ''} onchange="toggleAvailability('${subKey}')"><span class="toggle-slider" style="border-radius: 22px;"></span></label>
         <span class="toggle-label ${available ? 'available' : 'unavailable'}" style="font-size: 0.65rem;">${available ? 'ON' : 'OFF'}</span>
       </div>
     </div>`;
@@ -1565,12 +1390,7 @@ function closeSuccess() { closeModal('successModal'); }
 // ============ INIT ============
 initSupabaseSync();
 renderCategoryNav();
-
-// Update store status every minute
-setInterval(() => {
-  updateStoreStatusDisplay();
-  saveStoreStatusToSupabase();
-}, 60000);
+setInterval(() => { updateStoreStatusDisplay(); saveStoreStatusToSupabase(); }, 60000);
 </script>
 </body>
 </html>
