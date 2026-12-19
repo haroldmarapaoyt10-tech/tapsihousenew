@@ -36,6 +36,14 @@
   .store-info-bar .info-text { font-weight: 500; }
   .store-info-bar .info-text a { color: var(--kfc-yellow); text-decoration: none; font-weight: 700; }
   .store-info-bar .info-text a:hover { text-decoration: underline; }
+  
+  .store-status-badge {
+    display: inline-block; padding: 3px 10px; border-radius: 12px;
+    font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+    margin-left: 6px;
+  }
+  .store-status-badge.open { background: var(--available-green); color: white; }
+  .store-status-badge.closed { background: var(--kfc-red); color: white; }
 
   .container { max-width: 600px; margin: 0 auto; padding: 12px; }
   .category-nav { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 12px 0; scrollbar-width: none; }
@@ -68,6 +76,7 @@
   .cart-summary .total-amount { font-size: 1.3rem; font-weight: 900; font-family: 'Oswald', sans-serif; }
   .btn-checkout { background: var(--kfc-white); color: var(--kfc-red); border: none; padding: 12px 24px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 0.95rem; text-transform: uppercase; font-family: 'Oswald', sans-serif; letter-spacing: 1px; }
   .btn-checkout:active { background: #f0f0f0; }
+  .btn-checkout:disabled { background: #ccc; color: #666; cursor: not-allowed; }
 
   .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; justify-content: center; align-items: flex-end; padding: 0; }
   @media (min-width: 600px) { .modal { align-items: center; padding: 16px; } }
@@ -77,13 +86,13 @@
   @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
   .modal-content h2 { margin-bottom: 20px; color: var(--kfc-red); font-size: 1.4rem; text-align: center; font-weight: 900; font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 1px; }
-  .form-group { margin-bottom: 20px; }
-  .form-group label { display: block; margin-bottom: 10px; font-weight: 700; font-size: 0.95rem; color: var(--kfc-black); text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; margin-bottom: 8px; font-weight: 700; font-size: 0.9rem; color: var(--kfc-black); text-transform: uppercase; letter-spacing: 0.5px; }
   .option-group { display: flex; gap: 10px; }
   .option-btn { flex: 1; padding: 12px; border: 2px solid var(--kfc-light-grey); border-radius: 4px; background: var(--kfc-white); font-weight: 700; font-size: 0.9rem; color: var(--kfc-black); cursor: pointer; transition: all 0.2s; font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 0.5px; }
   .option-btn.active { border-color: var(--kfc-red); background: #FFF0F3; color: var(--kfc-red); }
-  .form-group input { width: 100%; padding: 14px; border: 2px solid var(--kfc-light-grey); border-radius: 4px; font-size: 1rem; font-weight: 500; background: var(--kfc-grey); }
-  .form-group input:focus { border-color: var(--kfc-red); outline: none; background: var(--kfc-white); }
+  .form-group input, .form-group select { width: 100%; padding: 12px; border: 2px solid var(--kfc-light-grey); border-radius: 4px; font-size: 1rem; font-weight: 500; background: var(--kfc-grey); font-family: 'Roboto', sans-serif; }
+  .form-group input:focus, .form-group select:focus { border-color: var(--kfc-red); outline: none; background: var(--kfc-white); }
 
   .order-list { background: var(--kfc-grey); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
   .order-list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px dashed #ccc; }
@@ -103,14 +112,24 @@
   .chat-link-box { background: var(--kfc-grey); padding: 16px; border-radius: 8px; margin-top: 10px; font-size: 0.9rem; text-align: center; }
   .chat-link-box a { color: #25D366; font-weight: 900; display: block; margin-top: 8px; text-decoration: none; font-size: 1.05rem; }
 
-  .admin-panel { padding: 10px; }
-  .admin-category-title { font-family: 'Oswald', sans-serif; font-size: 1.1rem; color: var(--kfc-red); text-transform: uppercase; letter-spacing: 1px; margin: 20px 0 10px 0; padding-bottom: 6px; border-bottom: 2px solid var(--kfc-red); }
-  .admin-menu-item { background: var(--kfc-white); border-radius: 8px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid var(--kfc-light-grey); }
-  .admin-menu-info { flex: 1; }
-  .admin-menu-name { font-weight: 700; font-size: 0.9rem; color: var(--kfc-black); }
-  .admin-menu-price { font-size: 0.8rem; color: #666; font-weight: 500; }
+  /* Admin Panel Styles */
+  .admin-section { background: var(--kfc-white); border-radius: 8px; padding: 14px; margin-bottom: 16px; border: 1px solid var(--kfc-light-grey); }
+  .admin-section-title { font-family: 'Oswald', sans-serif; font-size: 1.1rem; color: var(--kfc-red); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 2px solid var(--kfc-red); display: flex; justify-content: space-between; align-items: center; }
+  .admin-btn-add { background: var(--available-green); color: white; border: none; padding: 8px 14px; border-radius: 4px; font-weight: 700; cursor: pointer; font-family: 'Oswald', sans-serif; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  .admin-btn-add:hover { background: #219a52; }
   
-  .toggle-switch { position: relative; width: 50px; height: 26px; cursor: pointer; }
+  .admin-menu-item { background: var(--kfc-grey); border-radius: 6px; padding: 10px 12px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--kfc-light-grey); }
+  .admin-menu-info { flex: 1; }
+  .admin-menu-name { font-weight: 700; font-size: 0.85rem; color: var(--kfc-black); }
+  .admin-menu-meta { font-size: 0.75rem; color: #666; font-weight: 500; }
+  .admin-menu-actions { display: flex; gap: 4px; }
+  .admin-action-btn { width: 30px; height: 30px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; }
+  .admin-action-btn.edit { background: #3498db; color: white; }
+  .admin-action-btn.delete { background: #e74c3c; color: white; }
+  .admin-action-btn.avail { background: var(--available-green); color: white; width: auto; padding: 0 10px; font-size: 0.75rem; font-weight: 700; }
+  .admin-action-btn.avail.off { background: var(--unavailable-grey); }
+  
+  .toggle-switch { position: relative; width: 50px; height: 26px; cursor: pointer; display: inline-block; }
   .toggle-switch input { opacity: 0; width: 0; height: 0; }
   .toggle-slider { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--unavailable-grey); transition: 0.3s; border-radius: 26px; }
   .toggle-slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: 0.3s; border-radius: 50%; }
@@ -119,18 +138,28 @@
   .toggle-label { font-size: 0.7rem; font-weight: 700; margin-left: 8px; min-width: 45px; text-transform: uppercase; }
   .toggle-label.available { color: var(--available-green); }
   .toggle-label.unavailable { color: var(--unavailable-grey); }
-  .sub-option-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--kfc-grey); border-radius: 6px; margin-top: 6px; }
-  .sub-option-name { font-size: 0.85rem; font-weight: 600; color: var(--kfc-black); }
+  .sub-option-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: var(--kfc-white); border-radius: 4px; margin-top: 4px; }
+  .sub-option-name { font-size: 0.8rem; font-weight: 600; color: var(--kfc-black); }
+  
   .loading-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.95); z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Oswald', sans-serif; font-size: 1.2rem; color: var(--kfc-red); }
   .sync-status { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); background: var(--kfc-black); color: white; padding: 6px 14px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; z-index: 300; font-family: 'Oswald', sans-serif; letter-spacing: 1px; opacity: 0; transition: opacity 0.3s; }
   .sync-status.show { opacity: 1; }
 
-  /* Availability check modal styles */
   .unavailable-list { background: #FFF0F3; border: 2px solid var(--kfc-red); border-radius: 8px; padding: 12px; margin: 12px 0; }
   .unavailable-item { padding: 6px 0; font-weight: 600; color: var(--kfc-red); border-bottom: 1px dashed #ffcccc; font-size: 0.9rem; }
   .unavailable-item:last-child { border-bottom: none; }
   .check-spinner { display: inline-block; width: 20px; height: 20px; border: 3px solid var(--kfc-light-grey); border-top-color: var(--kfc-red); border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 8px; vertical-align: middle; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  
+  .admin-tabs { display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 2px solid var(--kfc-light-grey); }
+  .admin-tab { flex: 1; padding: 10px; text-align: center; cursor: pointer; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; color: #666; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+  .admin-tab.active { color: var(--kfc-red); border-bottom-color: var(--kfc-red); }
+  .admin-tab-content { display: none; }
+  .admin-tab-content.active { display: block; }
+  
+  .status-indicator { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  .status-indicator.open { background: var(--available-green); box-shadow: 0 0 8px var(--available-green); }
+  .status-indicator.closed { background: var(--kfc-red); box-shadow: 0 0 8px var(--kfc-red); }
 </style>
 </head>
 <body>
@@ -159,7 +188,8 @@
   <div class="store-info-bar">
     <div class="info-row">
       <span class="info-icon">🕐</span>
-      <span class="info-text"><strong>Store Hours:</strong> Open from Monday - Saturday 11am - 11:30pm</span>
+      <span class="info-text"><strong>Store Hours:</strong> Monday - Saturday 11am - 11:30pm</span>
+      <span id="storeStatusBadge" class="store-status-badge closed">Checking...</span>
     </div>
     <div class="info-row">
       <span class="info-icon">📍</span>
@@ -204,11 +234,109 @@
 <div class="modal" id="adminPanelModal">
   <div class="modal-content">
     <h2>⚙️ Admin Panel</h2>
-    <div class="info-note" style="margin-bottom: 20px;">
-      💡 Ang mga pagbabago dito ay <strong>real-time</strong>. Kapag ni-toggle mo, agad itong mag-u-update sa lahat ng device.
+    
+    <!-- Store Status Section -->
+    <div class="admin-section">
+      <div class="admin-section-title">
+        <span>🏪 Store Status</span>
+        <span id="adminStoreStatus" style="font-size: 0.9rem;"></span>
+      </div>
+      <div class="info-note" style="margin-bottom: 0;">
+        💡 Ang status ay <strong>automatic</strong> base sa oras. Open: Mon-Sat 11am-11:30pm. Closed: Sun or outside hours.
+      </div>
     </div>
-    <div id="adminMenuList" class="admin-panel"></div>
+
+    <!-- Admin Tabs -->
+    <div class="admin-tabs">
+      <div class="admin-tab active" onclick="switchAdminTab('availability', this)">📋 Availability</div>
+      <div class="admin-tab" onclick="switchAdminTab('manage', this)">✏️ Manage Menu</div>
+    </div>
+
+    <!-- Availability Tab -->
+    <div id="tab-availability" class="admin-tab-content active">
+      <div class="info-note">
+        💡 I-toggle ang switch para i-set kung available ang item. Green = Available, Grey = Sold Out.
+      </div>
+      <div id="adminMenuList"></div>
+    </div>
+
+    <!-- Manage Menu Tab -->
+    <div id="tab-manage" class="admin-tab-content">
+      <div class="admin-section" style="background: transparent; border: none; padding: 0;">
+        <div class="admin-section-title">
+          <span>📝 Menu Items</span>
+          <button class="admin-btn-add" onclick="openAddItemModal()">+ Add Item</button>
+        </div>
+        <div id="adminManageList"></div>
+      </div>
+    </div>
+
     <button class="btn-close" onclick="closeModal('adminPanelModal')" style="margin-top:10px;">Close Admin Panel</button>
+  </div>
+</div>
+
+<!-- ADD/UPDATE ITEM MODAL -->
+<div class="modal" id="addItemModal">
+  <div class="modal-content">
+    <h2 id="addItemModalTitle">➕ Add New Item</h2>
+    <div class="form-group">
+      <label>Category:</label>
+      <select id="addItemCategory">
+        <option value="Silog Meals">Silog Meals</option>
+        <option value="Mami at Soup">Mami at Soup</option>
+        <option value="Takoyaki">Takoyaki</option>
+        <option value="Drinks">Drinks</option>
+        <option value="Extra">Extra</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Item Name:</label>
+      <input type="text" id="addItemName" placeholder="e.g., Special Silog">
+    </div>
+    <div class="form-group">
+      <label>Price (₱):</label>
+      <input type="number" id="addItemPrice" placeholder="e.g., 100">
+    </div>
+    <div class="form-group">
+      <label>Item Type:</label>
+      <select id="addItemType" onchange="onItemTypeChange()">
+        <option value="simple">Simple (May Egg/Rice options)</option>
+        <option value="no">No Customization (Direct add)</option>
+        <option value="flavor">With Flavor Choice (e.g., Pork/Crabstick)</option>
+        <option value="style">With Style Choice (e.g., Fried/Boiled)</option>
+        <option value="riceSize">With Rice Size (Regular/Half)</option>
+        <option value="special">Special (Set/Egg/Rice - like Porksilog)</option>
+      </select>
+    </div>
+    <div class="form-group" id="meatNameGroup" style="display:none;">
+      <label>Default Meat Name (for special type):</label>
+      <input type="text" id="addItemMeatName" placeholder="e.g., Pork Lang">
+    </div>
+    <div class="form-group" id="subOptionsGroup" style="display:none;">
+      <label>Sub-options (comma-separated):</label>
+      <input type="text" id="addItemSubOptions" placeholder="e.g., Pork, Japanese Crabstick">
+      <small style="color:#666; font-size:0.75rem;">For flavor/style types only</small>
+    </div>
+    <div style="display:flex; gap:10px; margin-top:10px;">
+      <button class="btn-close" onclick="closeModal('addItemModal')" style="margin-top:0; flex:1;">Cancel</button>
+      <button class="btn-checkout" id="addItemSaveBtn" onclick="saveItem()" style="flex:2;">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div class="modal" id="deleteConfirmModal">
+  <div class="modal-content">
+    <div style="text-align:center; font-size: 3rem; margin-bottom: 10px;">⚠️</div>
+    <h2>Delete Item?</h2>
+    <p style="text-align:center; color: #555; font-weight: 600; margin-bottom: 16px;">
+      Sigurado ka bang gusto mong tanggalin ang item na ito sa menu?
+    </p>
+    <div id="deleteItemInfo" style="background: var(--kfc-grey); padding: 12px; border-radius: 8px; margin-bottom: 16px; text-align: center; font-weight: 700;"></div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn-close" onclick="closeModal('deleteConfirmModal')" style="margin-top:0; flex:1;">Cancel</button>
+      <button class="btn-checkout" id="confirmDeleteBtn" style="flex:2; background: var(--kfc-red);">Yes, Delete</button>
+    </div>
   </div>
 </div>
 
@@ -359,90 +487,168 @@
 const CONFIG = {
   whatsappNumber: "639932429485",
   adminPassword: "hnkadmin2024",
-  // 👇 I-PASTE DITO ANG SUPABASE URL MO (hal: https://xxxxx.supabase.co)
-  supabaseUrl: "https://mztzxutntiwzakulamsc.supabase.co",
-  // 👇 I-PASTE DITO ANG SUPABASE PUBLISHABLE KEY MO
-  supabaseAnonKey: "sb_publishable_jEuGAYo5zxhE4LYk5nmn4A_1JTdeI6X"
+  supabaseUrl: "https://YOUR_PROJECT_ID.supabase.co",
+  supabaseAnonKey: "YOUR_PUBLISHABLE_KEY_HERE"
 };
 
 const supabaseClient = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
 
-const MENU = {
+// ============ BASE MENU ============
+const BASE_MENU = {
   "Silog Meals": [
-    { id: "porksilog", name: "Porksilog", basePrice: 90, specialCustom: true, meatName: "Pork Lang" },
-    { id: "chicksilog", name: "Chicksilog", basePrice: 90, specialCustom: true, meatName: "Chicken Lang" },
-    { id: "malingsilog", name: "Malingsilog (2pcs)", basePrice: 90, specialCustom: true, meatName: "Maling Lang" },
-    { id: "tocinosilog", name: "Tocinosilog", basePrice: 90, simpleCustom: true },
-    { id: "hotsilog", name: "Hotsilog (1pc TJ jumbo)", basePrice: 70, simpleCustom: true },
-    { id: "siomaisilog", name: "Siomaisilog (3pcs big siomai) (Pork)", basePrice: 69, noCustom: true },
-    { id: "skinsilog", name: "Skinsilog (4pcs)", basePrice: 90, simpleCustom: true },
-    { id: "longsilog", name: "Longsilog (3pcs)", basePrice: 90, simpleCustom: true },
-    { id: "cornsilog", name: "Cornsilog", basePrice: 90, simpleCustom: true },
-    { id: "tempurasilog", name: "Tempurasilog (2pcs)", basePrice: 90, simpleCustom: true },
-    { id: "nuggetsilog", name: "Nuggetsilog (5pcs)", basePrice: 90, specialCustom: false, simpleCustom: true },
-    { id: "shanghaisilog", name: "Shanghaisilog (6pcs)", basePrice: 90, simpleCustom: true },
+    { id: "porksilog", name: "Porksilog", basePrice: 90, type: "special", meatName: "Pork Lang" },
+    { id: "chicksilog", name: "Chicksilog", basePrice: 90, type: "special", meatName: "Chicken Lang" },
+    { id: "malingsilog", name: "Malingsilog (2pcs)", basePrice: 90, type: "special", meatName: "Maling Lang" },
+    { id: "tocinosilog", name: "Tocinosilog", basePrice: 90, type: "simple" },
+    { id: "hotsilog", name: "Hotsilog (1pc TJ jumbo)", basePrice: 70, type: "simple" },
+    { id: "siomaisilog", name: "Siomaisilog (3pcs big siomai) (Pork)", basePrice: 69, type: "no" },
+    { id: "skinsilog", name: "Skinsilog (4pcs)", basePrice: 90, type: "simple" },
+    { id: "longsilog", name: "Longsilog (3pcs)", basePrice: 90, type: "simple" },
+    { id: "cornsilog", name: "Cornsilog", basePrice: 90, type: "simple" },
+    { id: "tempurasilog", name: "Tempurasilog (2pcs)", basePrice: 90, type: "simple" },
+    { id: "nuggetsilog", name: "Nuggetsilog (5pcs)", basePrice: 90, type: "simple" },
+    { id: "shanghaisilog", name: "Shanghaisilog (6pcs)", basePrice: 90, type: "simple" },
   ],
   "Mami at Soup": [
-    { id: "beefmami", name: "Beef Mami", price: 70 },
-    { id: "siomaimami", name: "Siomai mami with 3pcs big siomai (Pork)", price: 70 },
-    { id: "siomaisoup", name: "Siomai soup with 4pcs big siomai (Pork)", price: 65 },
+    { id: "beefmami", name: "Beef Mami", basePrice: 70, type: "no" },
+    { id: "siomaimami", name: "Siomai mami with 3pcs big siomai (Pork)", basePrice: 70, type: "no" },
+    { id: "siomaisoup", name: "Siomai soup with 4pcs big siomai (Pork)", basePrice: 65, type: "no" },
   ],
   "Takoyaki": [
-    { id: "specialcheesy", name: "Special Cheesy", desc: "Octobits, cheese, cabbage, bonito, sauce and jap mayo", sizes: [{ label: "12 pcs", price: 175 }, { label: "8 pcs", price: 145 }, { label: "5 pcs", price: 105 }] },
-    { id: "specialauthentic", name: "Special Authentic", desc: "Octobits, cabbage, bonito, sauce and jap mayo", sizes: [{ label: "12 pcs", price: 160 }, { label: "8 pcs", price: 120 }, { label: "5 pcs", price: 90 }] },
-    { id: "cheesymaru", name: "Cheesy Maru", desc: "Cheese, cabbage, bonito, sauce and jap mayo", sizes: [{ label: "12 pcs", price: 130 }, { label: "8 pcs", price: 110 }, { label: "5 pcs", price: 70 }] },
-    { id: "hamandcheese", name: "Ham and Cheese", desc: "Cheese, ham, cabbage, bonito, sauce and jap mayo", sizes: [{ label: "12 pcs", price: 150 }, { label: "8 pcs", price: 120 }, { label: "5 pcs", price: 85 }] },
-    { id: "crabstick", name: "Crabstick", desc: "Crabstick, cabbage, bonito, sauce and jap mayo", sizes: [{ label: "12 pcs", price: 150 }, { label: "8 pcs", price: 120 }, { label: "5 pcs", price: 85 }] },
+    { id: "specialcheesy", name: "Special Cheesy", basePrice: 0, type: "sizes", desc: "Octobits, cheese, cabbage, bonito, sauce and jap mayo", sizes: [{ label: "12 pcs", price: 175 }, { label: "8 pcs", price: 145 }, { label: "5 pcs", price: 105 }] },
+    { id: "specialauthentic", name: "Special Authentic", basePrice: 0, type: "sizes", desc: "Octobits, cabbage, bonito, sauce and jap mayo", sizes: [{ label: "12 pcs", price: 160 }, { label: "8 pcs", price: 120 }, { label: "5 pcs", price: 90 }] },
+    { id: "cheesymaru", name: "Cheesy Maru", basePrice: 0, type: "sizes", desc: "Cheese, cabbage, bonito, sauce and jap mayo", sizes: [{ label: "12 pcs", price: 130 }, { label: "8 pcs", price: 110 }, { label: "5 pcs", price: 70 }] },
+    { id: "hamandcheese", name: "Ham and Cheese", basePrice: 0, type: "sizes", desc: "Cheese, ham, cabbage, bonito, sauce and jap mayo", sizes: [{ label: "12 pcs", price: 150 }, { label: "8 pcs", price: 120 }, { label: "5 pcs", price: 85 }] },
+    { id: "crabstick", name: "Crabstick", basePrice: 0, type: "sizes", desc: "Crabstick, cabbage, bonito, sauce and jap mayo", sizes: [{ label: "12 pcs", price: 150 }, { label: "8 pcs", price: 120 }, { label: "5 pcs", price: 85 }] },
   ],
   "Drinks": [
-    { id: "coke", name: "Coke Mismo", price: 25 },
-    { id: "royal", name: "Royal Mismo", price: 25 },
-    { id: "mountaindew", name: "Mountain Dew Mismo", price: 25 },
-    { id: "sprite", name: "Sprite Mismo", price: 25 },
+    { id: "coke", name: "Coke Mismo", basePrice: 25, type: "no" },
+    { id: "royal", name: "Royal Mismo", basePrice: 25, type: "no" },
+    { id: "mountaindew", name: "Mountain Dew Mismo", basePrice: 25, type: "no" },
+    { id: "sprite", name: "Sprite Mismo", basePrice: 25, type: "no" },
   ],
   "Extra": [
-    { id: "plainrice", name: "Plain Rice", basePrice: 13, riceSizeCustom: true },
-    { id: "friedrice", name: "Fried Rice", basePrice: 18, riceSizeCustom: true },
-    { id: "egg", name: "Egg", basePrice: 15, styleCustom: true, subOptions: ['Fried', 'Boiled'] },
-    { id: "siomaibig", name: "Siomai Big (Pork)", price: 12 },
-    { id: "regularsiomai", name: "Regular Siomai", basePrice: 6, flavorCustom: true, subOptions: ['Pork', 'Japanese Crabstick'] },
+    { id: "plainrice", name: "Plain Rice", basePrice: 13, type: "riceSize" },
+    { id: "friedrice", name: "Fried Rice", basePrice: 18, type: "riceSize" },
+    { id: "egg", name: "Egg", basePrice: 15, type: "style", subOptions: ['Fried', 'Boiled'] },
+    { id: "siomaibig", name: "Siomai Big (Pork)", basePrice: 12, type: "no" },
+    { id: "regularsiomai", name: "Regular Siomai", basePrice: 6, type: "flavor", subOptions: ['Pork', 'Japanese Crabstick'] },
   ],
 };
 
+// Legacy property mapping for backward compatibility
+function normalizeMenu(menu) {
+  const normalized = {};
+  for (const [cat, items] of Object.entries(menu)) {
+    normalized[cat] = items.map(item => {
+      const n = { ...item };
+      // Map old properties to new 'type'
+      if (n.specialCustom) n.type = 'special';
+      else if (n.simpleCustom) n.type = 'simple';
+      else if (n.noCustom) n.type = 'no';
+      else if (n.flavorCustom) n.type = 'flavor';
+      else if (n.styleCustom) n.type = 'style';
+      else if (n.riceSizeCustom) n.type = 'riceSize';
+      else if (n.sizes) n.type = 'sizes';
+      else if (!n.type) n.type = 'no';
+      
+      // Map price
+      if (n.price !== undefined && n.basePrice === undefined) n.basePrice = n.price;
+      if (n.basePrice === undefined) n.basePrice = 0;
+      
+      return n;
+    });
+  }
+  return normalized;
+}
+
+let MENU = normalizeMenu(BASE_MENU);
 let cart = {}; 
 let pendingItem = null;
 let currentOptions = {};
 let modalQty = 1;
 let menuAvailability = {};
 let syncChannel = null;
+let adminChanges = []; // From Supabase
+let editingItemId = null;
 
-// ============ SUPABASE REAL-TIME SYNC ============
+// ============ STORE STATUS ============
+function calculateStoreStatus() {
+  const now = new Date();
+  const day = now.getDay(); // 0=Sun, 1=Mon, ..., 6=Sat
+  const hours = now.getHours();
+  const minutes = now.getMinutes();
+  const currentTime = hours + minutes / 60; // decimal hours
+  
+  // Monday(1) to Saturday(6), 11:00 to 23:30
+  const isOpen = day >= 1 && day <= 6 && currentTime >= 11 && currentTime < 23.5;
+  return isOpen ? 'open' : 'closed';
+}
+
+function updateStoreStatusDisplay() {
+  const status = calculateStoreStatus();
+  const badge = document.getElementById('storeStatusBadge');
+  if (badge) {
+    badge.className = `store-status-badge ${status}`;
+    badge.textContent = status === 'open' ? '● OPEN' : '● CLOSED';
+  }
+  const adminStatus = document.getElementById('adminStoreStatus');
+  if (adminStatus) {
+    const indicator = `<span class="status-indicator ${status}"></span>`;
+    adminStatus.innerHTML = `${indicator}${status === 'open' ? 'OPEN' : 'CLOSED'}`;
+    adminStatus.style.color = status === 'open' ? 'var(--available-green)' : 'var(--kfc-red)';
+    adminStatus.style.fontWeight = '800';
+  }
+}
+
+async function saveStoreStatusToSupabase() {
+  const status = calculateStoreStatus();
+  try {
+    await supabaseClient.from('store_info').upsert([
+      { key: 'store_status', value: status },
+      { key: 'last_updated', value: new Date().toISOString() }
+    ]);
+  } catch (e) {
+    console.error('Failed to save store status:', e);
+  }
+}
+
+// ============ SUPABASE SYNC ============
 async function initSupabaseSync() {
   try {
-    const { data, error } = await supabaseClient.from('menu_availability').select('*');
-    
-    if (error) {
-      console.error("Supabase fetch error:", error);
+    // Fetch availability
+    const { data: availData, error: availError } = await supabaseClient.from('menu_availability').select('*');
+    if (availError) {
+      console.error("Availability fetch error:", availError);
       document.getElementById('loadingOverlay').innerHTML = `
         <div style="font-size: 2rem; margin-bottom: 10px;">⚠️</div>
-        <div style="font-size: 1rem; color: #333;">Error connecting to database.</div>
-        <div style="font-size: 0.8rem; color: #666; margin-top: 10px; max-width: 80%; text-align: center;">${error.message}</div>
+        <div style="font-size: 1rem; color: #333;">Error: ${availError.message}</div>
       `;
       return;
     }
 
-    if (!data || data.length === 0) {
+    if (availData && availData.length > 0) {
+      availData.forEach(row => { menuAvailability[row.id] = row.is_available; });
+    } else {
       await initializeDefaultAvailability();
-      return;
     }
 
-    data.forEach(row => {
-      menuAvailability[row.id] = row.is_available;
-    });
+    // Fetch admin menu changes
+    const { data: changesData, error: changesError } = await supabaseClient.from('admin_menu_changes').select('*');
+    if (changesError) {
+      console.error("Changes fetch error:", changesError);
+    } else if (changesData) {
+      adminChanges = changesData;
+      applyAdminChanges();
+    }
+
+    // Update store status
+    updateStoreStatusDisplay();
+    await saveStoreStatusToSupabase();
 
     hideLoading();
     renderMenu();
-    setupRealtimeListener();
+    setupRealtimeListeners();
     
   } catch (err) {
     console.error("Init error:", err);
@@ -453,24 +659,89 @@ async function initSupabaseSync() {
   }
 }
 
-function setupRealtimeListener() {
+function applyAdminChanges() {
+  // Start with a copy of base menu
+  MENU = normalizeMenu(BASE_MENU);
+  
+  adminChanges.forEach(change => {
+    if (change.action === 'delete') {
+      // Remove from base menu
+      for (const cat in MENU) {
+        MENU[cat] = MENU[cat].filter(item => item.id !== change.id);
+      }
+    } else if (change.action === 'update') {
+      // Update existing item
+      for (const cat in MENU) {
+        const idx = MENU[cat].findIndex(item => item.id === change.id);
+        if (idx !== -1) {
+          MENU[cat][idx].name = change.name;
+          MENU[cat][idx].basePrice = parseFloat(change.basePrice);
+          if (change.type) MENU[cat][idx].type = change.type;
+          if (change.meatName) MENU[cat][idx].meatName = change.meatName;
+          if (change.subOptions) {
+            try { MENU[cat][idx].subOptions = JSON.parse(change.subOptions); } catch(e) {}
+          }
+        }
+      }
+    } else if (change.action === 'add') {
+      // Add new item
+      const newItem = {
+        id: change.id,
+        name: change.name,
+        basePrice: parseFloat(change.basePrice),
+        type: change.type || 'no',
+        isCustom: true
+      };
+      if (change.meatName) newItem.meatName = change.meatName;
+      if (change.subOptions) {
+        try { newItem.subOptions = JSON.parse(change.subOptions); } catch(e) {}
+      }
+      if (MENU[change.category]) {
+        MENU[change.category].push(newItem);
+      } else {
+        MENU[change.category] = [newItem];
+      }
+    }
+  });
+}
+
+function setupRealtimeListeners() {
   if (syncChannel) syncChannel.unsubscribe();
   
-  syncChannel = supabaseClient.channel('menu_changes')
+  syncChannel = supabaseClient.channel('all_changes')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'menu_availability' }, payload => {
       const newRow = payload.new;
-      if (newRow) {
-        menuAvailability[newRow.id] = newRow.is_available;
-      }
+      if (newRow) menuAvailability[newRow.id] = newRow.is_available;
       showSyncStatus();
       renderMenu();
       if (document.getElementById('adminPanelModal').classList.contains('active')) {
         renderAdminMenuList();
+        renderAdminManageList();
       }
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'admin_menu_changes' }, payload => {
+      showSyncStatus();
+      refreshAdminChanges();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'store_info' }, payload => {
+      updateStoreStatusDisplay();
     })
     .subscribe(status => {
       console.log('Realtime status:', status);
     });
+}
+
+async function refreshAdminChanges() {
+  const { data } = await supabaseClient.from('admin_menu_changes').select('*');
+  if (data) {
+    adminChanges = data;
+    applyAdminChanges();
+    renderMenu();
+    if (document.getElementById('adminPanelModal').classList.contains('active')) {
+      renderAdminMenuList();
+      renderAdminManageList();
+    }
+  }
 }
 
 async function initializeDefaultAvailability() {
@@ -491,7 +762,6 @@ async function initializeDefaultAvailability() {
       }
     });
   }
-  
   for (let i = 0; i < defaults.length; i += 50) {
     await supabaseClient.from('menu_availability').upsert(defaults.slice(i, i + 50));
   }
@@ -517,105 +787,199 @@ function hideLoading() {
   document.getElementById('loadingOverlay').style.display = 'none';
 }
 
-// ============ AVAILABILITY CHECK BEFORE SUBMIT ============
-async function handleWhatsAppSubmit() {
-  const btn = document.getElementById('whatsappSubmitBtn');
-  const name = document.getElementById('customerName').value.trim();
-  
-  if (!name) { alert('Pakilagay ang iyong pangalan!'); return; }
-  if (Object.keys(cart).length === 0) { alert('Wala nang laman ang order mo!'); return; }
+// ============ ADMIN MENU MANAGEMENT ============
+function switchAdminTab(tabName, btn) {
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.admin-tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(`tab-${tabName}`).classList.add('active');
+  if (tabName === 'manage') renderAdminManageList();
+}
 
-  // Disable button at magpakita ng checking state
-  btn.disabled = true;
-  btn.innerHTML = '<span class="check-spinner"></span> Nagche-check ng availability...';
+function renderAdminManageList() {
+  const list = document.getElementById('adminManageList');
+  if (!list) return;
+  let html = '';
 
-  try {
-    // Fresh fetch ng availability mula sa Supabase
-    const { data: freshData, error } = await supabaseClient.from('menu_availability').select('id, is_available');
+  for (const [category, items] of Object.entries(MENU)) {
+    html += `<div style="margin-bottom: 16px;">`;
+    html += `<div style="font-family: 'Oswald', sans-serif; font-size: 0.95rem; color: var(--kfc-red); text-transform: uppercase; font-weight: 700; margin-bottom: 8px; letter-spacing: 0.5px;">${category}</div>`;
     
-    if (error) {
-      console.error('Availability check error:', error);
-      alert('Hindi makonek sa database. Subukan ulit.');
-      btn.disabled = false;
-      btn.innerHTML = '💬 Order via WhatsApp';
-      return;
-    }
-
-    // Update local availability state
-    const freshAvailability = {};
-    freshData.forEach(row => {
-      freshAvailability[row.id] = row.is_available;
+    items.forEach(item => {
+      const priceDisplay = item.sizes 
+        ? `₱${item.sizes.map(s => s.price).join('/')}` 
+        : `₱${item.basePrice}`;
+      const typeLabel = item.isCustom ? '🆕' : '';
+      
+      html += `<div class="admin-menu-item">
+        <div class="admin-menu-info">
+          <div class="admin-menu-name">${typeLabel} ${item.name}</div>
+          <div class="admin-menu-meta">${priceDisplay} • ${item.type}</div>
+        </div>
+        <div class="admin-menu-actions">
+          <button class="admin-action-btn edit" onclick="openUpdateItemModal('${item.id}', '${category}')" title="Update">✏️</button>
+          <button class="admin-action-btn delete" onclick="confirmDeleteItem('${item.id}', '${category}')" title="Delete">🗑️</button>
+        </div>
+      </div>`;
     });
-
-    // Check each item in cart
-    const unavailableItems = [];
-    const keysToRemove = [];
-
-    for (const [key, item] of Object.entries(cart)) {
-      // Check base item availability
-      const baseId = item.baseId;
-      const isBaseAvailable = freshAvailability[baseId] !== false;
-      
-      // For customized items, check the full key too
-      const isKeyAvailable = freshAvailability[key] !== false;
-      
-      // Check sub-options if any (for flavor/style items)
-      let subOptionAvailable = true;
-      if (key.includes('_sub_')) {
-        const subKey = key.split('_').pop(); // Get last part (e.g., "Fried", "Pork")
-        const subCheckKey = `${baseId}_sub_${subKey}`;
-        subOptionAvailable = freshAvailability[subCheckKey] !== false;
-      }
-
-      if (!isBaseAvailable || !isKeyAvailable || !subOptionAvailable) {
-        unavailableItems.push(`${item.name} × ${item.qty}`);
-        keysToRemove.push(key);
-      }
-    }
-
-    // Remove unavailable items from cart
-    keysToRemove.forEach(key => delete cart[key]);
-    
-    // Update local menuAvailability with fresh data
-    Object.assign(menuAvailability, freshAvailability);
-
-    // Re-enable button
-    btn.disabled = false;
-    btn.innerHTML = '💬 Order via WhatsApp';
-
-    if (unavailableItems.length > 0) {
-      // Show unavailable items modal
-      const listHtml = unavailableItems.map(item => 
-        `<div class="unavailable-item">❌ ${item}</div>`
-      ).join('');
-      document.getElementById('unavailableList').innerHTML = listHtml;
-      document.getElementById('availabilityCheckModal').classList.add('active');
-      
-      // Bind proceed button
-      document.getElementById('proceedWhatsAppBtn').onclick = () => {
-        closeModal('availabilityCheckModal');
-        if (Object.keys(cart).length === 0) {
-          alert('Wala nang laman ang order mo dahil naubos na ang lahat ng item. Pumili ulit ng order.');
-          closeModal('checkoutModal');
-          renderMenu();
-        } else {
-          // Proceed with remaining items
-          submitOrder('whatsapp');
-        }
-      };
-      
-      renderMenu();
-    } else {
-      // All items available, proceed directly
-      submitOrder('whatsapp');
-    }
-
-  } catch (err) {
-    console.error('Check error:', err);
-    alert('May error habang nagche-check. Subukan ulit.');
-    btn.disabled = false;
-    btn.innerHTML = '💬 Order via WhatsApp';
+    html += `</div>`;
   }
+
+  list.innerHTML = html;
+}
+
+function onItemTypeChange() {
+  const type = document.getElementById('addItemType').value;
+  document.getElementById('meatNameGroup').style.display = type === 'special' ? 'block' : 'none';
+  document.getElementById('subOptionsGroup').style.display = (type === 'flavor' || type === 'style') ? 'block' : 'none';
+}
+
+function openAddItemModal() {
+  editingItemId = null;
+  document.getElementById('addItemModalTitle').textContent = '➕ Add New Item';
+  document.getElementById('addItemCategory').value = 'Silog Meals';
+  document.getElementById('addItemName').value = '';
+  document.getElementById('addItemPrice').value = '';
+  document.getElementById('addItemType').value = 'no';
+  document.getElementById('addItemMeatName').value = '';
+  document.getElementById('addItemSubOptions').value = '';
+  document.getElementById('addItemSaveBtn').textContent = 'Add Item';
+  onItemTypeChange();
+  document.getElementById('addItemModal').classList.add('active');
+}
+
+function openUpdateItemModal(itemId, category) {
+  // Find item in MENU
+  let item = null;
+  if (MENU[category]) {
+    item = MENU[category].find(i => i.id === itemId);
+  }
+  if (!item) {
+    alert('Item not found!');
+    return;
+  }
+  
+  editingItemId = itemId;
+  document.getElementById('addItemModalTitle').textContent = '✏️ Update Item';
+  document.getElementById('addItemCategory').value = category;
+  document.getElementById('addItemName').value = item.name;
+  document.getElementById('addItemPrice').value = item.basePrice || '';
+  document.getElementById('addItemType').value = item.type || 'no';
+  document.getElementById('addItemMeatName').value = item.meatName || '';
+  document.getElementById('addItemSubOptions').value = (item.subOptions || []).join(', ');
+  document.getElementById('addItemSaveBtn').textContent = 'Update Item';
+  onItemTypeChange();
+  document.getElementById('addItemModal').classList.add('active');
+}
+
+async function saveItem() {
+  const category = document.getElementById('addItemCategory').value;
+  const name = document.getElementById('addItemName').value.trim();
+  const price = parseFloat(document.getElementById('addItemPrice').value);
+  const type = document.getElementById('addItemType').value;
+  const meatName = document.getElementById('addItemMeatName').value.trim();
+  const subOptionsRaw = document.getElementById('addItemSubOptions').value.trim();
+  
+  if (!name) { alert('Pakilagay ang item name!'); return; }
+  if (!price || price <= 0) { alert('Pakilagay ang valid price!'); return; }
+  
+  let subOptions = null;
+  if (subOptionsRaw) {
+    subOptions = subOptionsRaw.split(',').map(s => s.trim()).filter(s => s);
+  }
+  
+  const btn = document.getElementById('addItemSaveBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+  
+  try {
+    if (editingItemId) {
+      // UPDATE existing item
+      await supabaseClient.from('admin_menu_changes').upsert({
+        id: editingItemId,
+        action: 'update',
+        category: category,
+        name: name,
+        basePrice: price,
+        type: type,
+        meatName: meatName || null,
+        subOptions: subOptions ? JSON.stringify(subOptions) : null
+      });
+      alert('✅ Item updated successfully!');
+    } else {
+      // ADD new item
+      const newId = 'custom_' + Date.now();
+      await supabaseClient.from('admin_menu_changes').insert({
+        id: newId,
+        action: 'add',
+        category: category,
+        name: name,
+        basePrice: price,
+        type: type,
+        meatName: meatName || null,
+        subOptions: subOptions ? JSON.stringify(subOptions) : null
+      });
+      alert('✅ Item added successfully!');
+    }
+    
+    closeModal('addItemModal');
+    await refreshAdminChanges();
+  } catch (err) {
+    alert('Error: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = editingItemId ? 'Update Item' : 'Add Item';
+  }
+}
+
+function confirmDeleteItem(itemId, category) {
+  let item = null;
+  if (MENU[category]) {
+    item = MENU[category].find(i => i.id === itemId);
+  }
+  if (!item) return;
+  
+  document.getElementById('deleteItemInfo').innerHTML = `
+    <div style="font-size: 1.1rem; color: var(--kfc-red);">${item.name}</div>
+    <div style="font-size: 0.85rem; color: #666; margin-top: 4px;">${category} • ₱${item.basePrice}</div>
+  `;
+  
+  document.getElementById('confirmDeleteBtn').onclick = async () => {
+    const btn = document.getElementById('confirmDeleteBtn');
+    btn.disabled = true;
+    btn.textContent = 'Deleting...';
+    
+    try {
+      // Check if it's a custom item or base item
+      const existingChange = adminChanges.find(c => c.id === itemId);
+      
+      if (existingChange && existingChange.action === 'add') {
+        // Custom item - just delete the change record
+        await supabaseClient.from('admin_menu_changes').delete().eq('id', itemId);
+      } else {
+        // Base item - add delete record
+        await supabaseClient.from('admin_menu_changes').upsert({
+          id: itemId,
+          action: 'delete',
+          category: category,
+          name: item.name,
+          basePrice: item.basePrice,
+          type: item.type
+        });
+      }
+      
+      closeModal('deleteConfirmModal');
+      await refreshAdminChanges();
+      alert('✅ Item deleted!');
+    } catch (err) {
+      alert('Error: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Yes, Delete';
+    }
+  };
+  
+  document.getElementById('deleteConfirmModal').classList.add('active');
 }
 
 // ============ UI RENDERING ============
@@ -678,20 +1042,14 @@ function renderMenu() {
         if (!isAvailable(item.id)) return;
         
         let btnHtml = '';
-        let typeStr = '';
-        if (item.specialCustom) typeStr = 'special';
-        else if (item.simpleCustom) typeStr = 'simple';
-        else if (item.noCustom) typeStr = 'no';
-        else if (item.flavorCustom) typeStr = 'flavor';
-        else if (item.styleCustom) typeStr = 'style';
-        else if (item.riceSizeCustom) typeStr = 'riceSize';
+        const type = item.type || 'no';
 
-        if (typeStr) {
-          btnHtml = `<button class="add-btn" onclick="openCustomizeModal('${item.id}', '${item.name}', ${item.basePrice}, '${typeStr}')">Add to Cart</button>`;
+        if (['special', 'simple', 'no', 'flavor', 'style', 'riceSize'].includes(type)) {
+          btnHtml = `<button class="add-btn" onclick="openCustomizeModal('${item.id}', '${item.name.replace(/'/g, "\\'")}', ${item.basePrice}, '${type}')">Add to Cart</button>`;
         } else {
           const qty = cart[item.id]?.qty || 0;
           btnHtml = qty === 0 
-            ? `<button class="add-btn" onclick="addToCart('${item.id}', '${item.name}', ${item.price})">Add to Cart</button>`
+            ? `<button class="add-btn" onclick="addToCart('${item.id}', '${item.name.replace(/'/g, "\\'")}', ${item.basePrice})">Add to Cart</button>`
             : `<div class="qty-controls-card">
                 <button class="qty-btn-small" onclick="changeQty('${item.id}', -1)">−</button>
                 <span class="qty-display">${qty}</span>
@@ -701,7 +1059,7 @@ function renderMenu() {
         
         html += `<div class="menu-card">
           <h3>${item.name}</h3>
-          <div class="price">₱${item.basePrice || item.price}</div>
+          <div class="price">₱${item.basePrice}</div>
           ${btnHtml}
         </div>`;
       }
@@ -750,7 +1108,7 @@ function openCustomizeModal(id, name, basePrice, type) {
     document.getElementById('flavorCustomUI').style.display = 'block';
     const item = Object.values(MENU).flat().find(i => i.id === id);
     const availableOpts = (item.subOptions || []).filter(opt => isAvailable(`${id}_sub_${opt}`));
-    const defaultOpt = availableOpts.length > 0 ? availableOpts[0] : 'Pork';
+    const defaultOpt = availableOpts.length > 0 ? availableOpts[0] : (item.subOptions?.[0] || 'Pork');
     currentOptions = { flavor: defaultOpt };
     
     let flavorHtml = '';
@@ -768,7 +1126,7 @@ function openCustomizeModal(id, name, basePrice, type) {
     document.getElementById('styleCustomUI').style.display = 'block';
     const item = Object.values(MENU).flat().find(i => i.id === id);
     const availableOpts = (item.subOptions || []).filter(opt => isAvailable(`${id}_sub_${opt}`));
-    const defaultOpt = availableOpts.length > 0 ? availableOpts[0] : 'Fried';
+    const defaultOpt = availableOpts.length > 0 ? availableOpts[0] : (item.subOptions?.[0] || 'Fried');
     currentOptions = { style: defaultOpt };
     
     let styleHtml = '';
@@ -985,6 +1343,84 @@ function openCheckout() {
   document.getElementById('checkoutModal').classList.add('active');
 }
 
+async function handleWhatsAppSubmit() {
+  const btn = document.getElementById('whatsappSubmitBtn');
+  const name = document.getElementById('customerName').value.trim();
+  
+  if (!name) { alert('Pakilagay ang iyong pangalan!'); return; }
+  if (Object.keys(cart).length === 0) { alert('Wala nang laman ang order mo!'); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="check-spinner"></span> Nagche-check...';
+
+  try {
+    const { data: freshData, error } = await supabaseClient.from('menu_availability').select('id, is_available');
+    
+    if (error) {
+      alert('Hindi makonek sa database. Subukan ulit.');
+      btn.disabled = false;
+      btn.innerHTML = '💬 Order via WhatsApp';
+      return;
+    }
+
+    const freshAvailability = {};
+    freshData.forEach(row => { freshAvailability[row.id] = row.is_available; });
+
+    const unavailableItems = [];
+    const keysToRemove = [];
+
+    for (const [key, item] of Object.entries(cart)) {
+      const baseId = item.baseId;
+      const isBaseAvailable = freshAvailability[baseId] !== false;
+      const isKeyAvailable = freshAvailability[key] !== false;
+      
+      let subOptionAvailable = true;
+      if (key.includes('_sub_')) {
+        const parts = key.split('_');
+        const subKey = parts[parts.length - 1];
+        const subCheckKey = `${baseId}_sub_${subKey}`;
+        subOptionAvailable = freshAvailability[subCheckKey] !== false;
+      }
+
+      if (!isBaseAvailable || !isKeyAvailable || !subOptionAvailable) {
+        unavailableItems.push(`${item.name} × ${item.qty}`);
+        keysToRemove.push(key);
+      }
+    }
+
+    keysToRemove.forEach(key => delete cart[key]);
+    Object.assign(menuAvailability, freshAvailability);
+
+    btn.disabled = false;
+    btn.innerHTML = '💬 Order via WhatsApp';
+
+    if (unavailableItems.length > 0) {
+      const listHtml = unavailableItems.map(item => `<div class="unavailable-item">❌ ${item}</div>`).join('');
+      document.getElementById('unavailableList').innerHTML = listHtml;
+      document.getElementById('availabilityCheckModal').classList.add('active');
+      
+      document.getElementById('proceedWhatsAppBtn').onclick = () => {
+        closeModal('availabilityCheckModal');
+        if (Object.keys(cart).length === 0) {
+          alert('Wala nang laman ang order mo. Pumili ulit ng order.');
+          closeModal('checkoutModal');
+          renderMenu();
+        } else {
+          submitOrder('whatsapp');
+        }
+      };
+      renderMenu();
+    } else {
+      submitOrder('whatsapp');
+    }
+
+  } catch (err) {
+    alert('May error. Subukan ulit.');
+    btn.disabled = false;
+    btn.innerHTML = '💬 Order via WhatsApp';
+  }
+}
+
 function submitOrder(platform) {
   const name = document.getElementById('customerName').value.trim();
   if (!name) { alert('Pakilagay ang iyong pangalan!'); return; }
@@ -1044,12 +1480,15 @@ function checkPassword() {
 }
 
 function openAdminPanel() {
+  updateStoreStatusDisplay();
   renderAdminMenuList();
+  renderAdminManageList();
   document.getElementById('adminPanelModal').classList.add('active');
 }
 
 function renderAdminMenuList() {
   const list = document.getElementById('adminMenuList');
+  if (!list) return;
   let html = '';
 
   for (const [category, items] of Object.entries(MENU)) {
@@ -1063,7 +1502,7 @@ function renderAdminMenuList() {
           html += `<div class="admin-menu-item">
             <div class="admin-menu-info">
               <div class="admin-menu-name">${item.name} - ${size.label}</div>
-              <div class="admin-menu-price">₱${size.price}</div>
+              <div class="admin-menu-meta">₱${size.price}</div>
             </div>
             <div style="display: flex; align-items: center;">
               <label class="toggle-switch">
@@ -1080,7 +1519,7 @@ function renderAdminMenuList() {
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <div class="admin-menu-info">
               <div class="admin-menu-name">${item.name}</div>
-              <div class="admin-menu-price">₱${item.basePrice || item.price}</div>
+              <div class="admin-menu-meta">₱${item.basePrice}</div>
             </div>
             <div style="display: flex; align-items: center;">
               <label class="toggle-switch">
@@ -1126,6 +1565,12 @@ function closeSuccess() { closeModal('successModal'); }
 // ============ INIT ============
 initSupabaseSync();
 renderCategoryNav();
+
+// Update store status every minute
+setInterval(() => {
+  updateStoreStatusDisplay();
+  saveStoreStatusToSupabase();
+}, 60000);
 </script>
 </body>
 </html>
